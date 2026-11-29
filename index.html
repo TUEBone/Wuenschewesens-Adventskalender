@@ -46,6 +46,15 @@ function clear(){clearInterval(clock);playing=false;$('panel').replaceChildren()
 function panel(title,body){let h=document.createElement('h2'),p=document.createElement('p');h.textContent=title;p.textContent=body;$('panel').append(h,p)}
 
 let opening=false;
+function openWohnzimmer(){
+ const popup=document.createElement('dialog'), game=document.createElement('iframe');
+ popup.style.cssText='position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#21180e';
+ game.title='Wimmelbild im Wohnzimmer';game.src='./wohnzimmer.html';game.style.cssText='display:block;border:0;width:100%;height:100%';
+ popup.append(game);document.body.append(popup);popup.showModal();
+ popup.requestFullscreen?.().catch(()=>{});
+ function closeGame(event){if(event.source===game.contentWindow&&event.origin===location.origin&&event.data==='wohnzimmer-close')popup.close()}
+ window.addEventListener('message',closeGame);popup.addEventListener('close',()=>{window.removeEventListener('message',closeGame);popup.remove()},{once:true});
+}
 async function openDoor(number=1){
   if(opening||document.body.classList.contains('inside'))return;
   const door=dayGrid.children[number-1];
@@ -69,7 +78,7 @@ async function openDoor(number=1){
     opening=false;
   }
   document.body.classList.add('inside');if(!$('test').checked && new Date()<new Date(2026,11,number)){clear();panel('Benimm dich','Dieses Türchen öffnet sich am '+number+'. Dezember.');santaWarning($('panel'));showDailySaying();window.scrollTo(0,0);return;}
-  if(number===1)start();else{clear();panel(number+'. Dezember','');}
+  if(number===1){start();act('Wimmelbild',openWohnzimmer);}else{clear();panel(number+'. Dezember','');}
   addChristmasStory(number);showDailySaying(number);$('panel').focus({preventScroll:true});
 }
 $('back').onclick=home;
