@@ -26,6 +26,16 @@ body:not(.inside) #art{height:clamp(320px,56vw,450px);object-fit:cover}
 #daily-bvb summary { cursor:pointer; font-weight:700; min-height:32px; }
 #daily-bvb h3 { margin-top:8px }
 #daily-bvb a { color:inherit; }
+body:not(.inside) #frame{position:fixed;inset:0;display:grid;place-items:center;margin:0;border-radius:0;background:linear-gradient(#0a173899,#07152dcc),url('winterwald.webp') center/cover}
+body:not(.inside) #stage{width:min(100vw,66.6667dvh);aspect-ratio:2/3;background:url('winterwald.webp') center/100% 100%}
+@media(max-aspect-ratio:2/3){body:not(.inside) #stage{width:min(66.6667dvh,130vw)}}
+body:not(.inside) #scene,body:not(.inside) main>header,body:not(.inside) article>:not(#frame),body:not(.inside) .row{display:none}
+body:not(.inside){overflow:hidden}
+body:not(.inside) footer{position:fixed;bottom:2px;right:8px;margin:0;z-index:2}body:not(.inside) #saved{display:none}
+body:not(.inside) #days{inset:0;display:block}
+#days button{position:absolute;width:9%;height:5%;min-height:24px;transform:translate(-50%,-50%);background:none;border:0;box-shadow:none}
+#days button .leaf{border:0;background:none;color:#fff2ce;text-shadow:0 1px 3px #2b1c10,0 0 6px #452d19;font:600 clamp(14px,2.5dvh,24px) Georgia,serif}
+#days .leaf:after{display:none}#days button:focus-visible{outline:2px solid white}
 </style><link rel="stylesheet" href="weihnachten.css"><main><header><b>✦ Adventsatelier</b><small>WINTER 2026</small><select id="world" aria-label="Kalender wählen"></select></header><article><small id="tag"></small><h1 id="title"></h1><p id="intro"></p><div id="frame"><div id="stage"><div id="scene"><canvas id="art" width="800" height="360" aria-label="Illustrierte Winterwelt"></canvas></div><div class="grid" id="days"></div></div></div><button id="back">Zurück zum Kalender</button><div id="panel" tabindex="-1"></div><div id="actions"></div><p id="msg" role="status"></p><aside id="daily-saying" aria-labelledby="daily-saying-title" hidden><h2 id="daily-saying-title">Tagesspruch</h2></aside></article><div class="row"><h2>Dezember</h2></div><footer><button id="music">♫ Musik einschalten</button> <span id="saved"></span></footer><label class="calendar-test"><input type="checkbox" id="test"> Testmodus</label></main><script src="./tuerchen-advent.js"></script><script src="./tagesspruch.js"></script><script>
 const worlds=[null,null,null,null,
 ['Partnerin','Das Atelier der kleinen Wunder','EIN WINTERALBUM','In einem verschneiten Atelier wartet ein Album mit leeren Seiten. Jeder gefundene Gegenstand bringt ein Stück der gemeinsamen Weihnachtswelt zurück.','Das Fenster zum Dezember','Im Atelier ist gerade jemand aufgesprungen. Zwischen Garnrollen, Büchern und Pinseln liegen drei Dinge für die erste Albumseite.','','','','','','']
@@ -83,7 +93,8 @@ async function openDoor(number=1){
 }
 $('back').onclick=home;
 
-function grid(){dayGrid.replaceChildren();for(let i=1;i<=24;i++){let b=document.createElement('button');b.textContent=i===1&&progress.done?'1 ✓':i;b.title=i===1?'Erstes Türchen':'Für die gemeinsame Ausarbeitung vorgesehen';if(i===1)b.className='active';const leaf=document.createElement('span');leaf.className='leaf';leaf.textContent=b.textContent;b.replaceChildren(leaf);b.setAttribute('aria-label','Türchen '+i);b.style.order=(i*7+new Date().getDate()*5)%24;b.onclick=()=>openDoor(i);dayGrid.append(b)}}
+const winterTueren=[[22,26],[76,44],[34,46],[15,74],[58,37],[39,58],[68,14],[26,82],[61,51],[22,42],[79,50],[45,20],[30,57],[56,72],[35,86],[19,35],[76,71],[49,44],[64,55],[27,48],[72,83],[40,67],[55,90],[81,62]];
+function grid(){dayGrid.replaceChildren();for(let i=1;i<=24;i++){let b=document.createElement('button');b.textContent=i===1&&progress.done?'1 ✓':i;b.title=i===1?'Erstes Türchen':'Für die gemeinsame Ausarbeitung vorgesehen';if(i===1)b.className='active';const leaf=document.createElement('span');leaf.className='leaf';leaf.textContent=b.textContent;b.replaceChildren(leaf);b.setAttribute('aria-label','Türchen '+i);const [x,y]=winterTueren[i-1];b.style.left=x+'%';b.style.top=y+'%';b.title='Türchen '+i;b.onclick=()=>openDoor(i);dayGrid.append(b)}}
 function home(){document.body.classList.remove('inside');showDailySaying();clear();let d=worlds[w];$('tag').textContent=d[2];$('title').textContent=d[1];$('intro').textContent=d[3];try{progress=JSON.parse(localStorage.getItem('advent26-v1-'+w))||{}}catch{progress={}}$('saved').textContent=progress.done?'1 von 24 geöffnet':'';scene();grid();if($('test').checked||dateKey>=20261201)act(progress.done?'Erstes Türchen erneut spielen':'Erstes Türchen öffnen',()=>openDoor(1))}
 function start(){clear();let d=worlds[w];panel(d[4],d[5]);if(w===4)act('Suche starten · 60 Sekunden',hunt);else for(let i=0;i<2;i++)act(d[6+i],()=>{choice=i;clear();panel(d[4],d[8+i]);if(w===3)code();else act(['Zum Spielertunnel','Den ersten Halt ausrufen','Zum Dorfbrunnen'][w],()=>finish(d[10+i]))});$('panel').scrollIntoView({block:'center'})}
 function finish(s){clear();progress={done:true,choice,ending:s};save();panel('Erste Seite im Winteralbum',s);grid();act('Zur Kalenderwelt',home)}
