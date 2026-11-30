@@ -9,7 +9,7 @@ body:not(.inside) #art{height:clamp(320px,56vw,450px);object-fit:cover}
 #days button{position:relative;background:radial-gradient(ellipse,#fff2ba,#e7aa56 55%,#684127);padding:0;overflow:visible;border:1px solid #d9ad74;border-radius:4px;box-shadow:0 2px 6px #10131d99;perspective:480px;color:#fff5de;opacity:1}
 #days .leaf{display:grid;place-items:center;position:absolute;inset:0;background:linear-gradient(130deg,#263e4bf2,#192732f2);border:2px ridge #d6b884;border-radius:3px;transform-origin:left center;backface-visibility:hidden;font:bold clamp(17px,3.7vw,30px) Georgia}
 #days button:disabled .leaf{color:#e0d7c6;background:linear-gradient(130deg,#364650ee,#26343cee)}
-#days .active .leaf{background:linear-gradient(120deg,#913f30,#653427);border-color:#ffe4a6}
+
 #days .leaf:after{content:'';position:absolute;right:8%;top:53%;width:4px;height:4px;border-radius:50%;background:#eac788}
 .inside #days,.inside #intro,.inside .row,body:not(.inside) #back{display:none}
 .inside #panel{animation:appear .35s ease-out}
@@ -39,6 +39,8 @@ body:not(.inside) #days{inset:0;display:block}
 
 .inside #frame,.inside #tag,.inside #title,.inside footer{display:none}
 #days button{width:5.2%;height:3.2%;min-height:0}#days button .leaf{font:500 clamp(10px,min(3vw,2dvh),19px) Georgia,serif;color:#fff4ce;text-shadow:0 1px 2px #321900,0 0 3px #44250b}
+#days button.revealing{border-radius:50%;background:radial-gradient(#fffbe4,#ffd274 65%,#bd792a)}
+#days button.revealing .leaf{border-radius:50%;background:url('winterlandschaft.jpg') var(--crop-x) var(--crop-y)/1923.077% 3125% no-repeat}
 </style><link rel="stylesheet" href="weihnachten.css"><main><header><b>✦ Adventsatelier</b><small>WINTER 2026</small><select id="world" aria-label="Kalender wählen"></select></header><article><small id="tag"></small><h1 id="title"></h1><p id="intro"></p><div id="frame"><div id="stage"><div id="scene"><canvas id="art" width="800" height="360" aria-label="Illustrierte Winterwelt"></canvas></div><div class="grid" id="days"></div></div></div><button id="back">Zurück zum Kalender</button><aside id="daily-saying" aria-labelledby="daily-saying-title" hidden><h2 id="daily-saying-title">Tagesspruch</h2></aside><div id="actions"></div><div id="panel" tabindex="-1"></div><p id="msg" role="status"></p></article><div class="row"><h2>Dezember</h2></div><footer><span id="saved"></span></footer><label class="calendar-test"><input type="checkbox" id="test"> Testmodus</label></main><script src="./tuerchen-advent.js"></script><script src="./tagesspruch.js"></script><script>
 const worlds=[null,null,null,null,
 ['Partnerin','Das Atelier der kleinen Wunder','EIN WINTERALBUM','In einem verschneiten Atelier wartet ein Album mit leeren Seiten. Jeder gefundene Gegenstand bringt ein Stück der gemeinsamen Weihnachtswelt zurück.','Das Fenster zum Dezember','Im Atelier ist gerade jemand aufgesprungen. Zwischen Garnrollen, Büchern und Pinseln liegen drei Dinge für die erste Albumseite.','','','','','','']
@@ -51,7 +53,8 @@ function act(label,fn){let b=document.createElement('button');b.textContent=labe
 function clear(){$('panel').replaceChildren();$('actions').replaceChildren();$('msg').textContent='';}
 function panel(title,body){let h=document.createElement('h2'),p=document.createElement('p');h.textContent=title;p.textContent=body;$('panel').append(h,p)}
 
-let opening=false;
+let opening=false, day=1;
+const motion=()=>!matchMedia('(prefers-reduced-motion: reduce)').matches && typeof Element.prototype.animate==='function';
 function openWohnzimmer(day){
  const popup=document.createElement('dialog'), game=document.createElement('iframe');
  popup.style.cssText='position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#21180e';
@@ -61,28 +64,24 @@ function openWohnzimmer(day){
  function closeGame(event){if(event.source===game.contentWindow&&event.origin===location.origin&&event.data==='wohnzimmer-close')popup.close()}
  window.addEventListener('message',closeGame);popup.addEventListener('close',()=>{window.removeEventListener('message',closeGame);popup.remove()},{once:true});
 }
+function zoomFrames(button){
+ const stage=$('stage'), box=stage.getBoundingClientRect(), target=button.getBoundingClientRect();
+ const x=target.left-box.left+target.width/2,y=target.top-box.top+target.height/2;
+ stage.style.transformOrigin=x+'px '+y+'px';
+ return [{transform:'none'},{transform:'translate('+(box.width/2-x)+'px,'+(box.height/2-y)+'px) scale(22)'}];
+}
 async function openDoor(number=1){
-  if(opening||document.body.classList.contains('inside'))return;
-  const door=dayGrid.children[number-1];
-  if(!door||door.disabled)return;
-  opening=true;
-  const stage=$('stage'), leaf=door.querySelector('.leaf');
-  const view=stage.getBoundingClientRect(), slot=door.getBoundingClientRect();
-  const x=slot.left-view.left+slot.width/2, y=slot.top-view.top+slot.height/2;
-  const animations=[];
-  try{
-    if(!matchMedia('(prefers-reduced-motion: reduce)').matches && leaf.animate){
-      stage.style.transformOrigin=x+'px '+y+'px';
-      animations.push(leaf.animate([{transform:'rotateY(0deg)'},{transform:'rotateY(-109deg)'}],
-        {duration:700,easing:'ease-in-out',fill:'forwards'}));
-      animations.push(stage.animate([{transform:'none',opacity:1,offset:0},{transform:'none',opacity:1,offset:.28},{transform:'translate('+(view.width/2-x)+'px,'+(view.height/2-y)+'px) scale('+Math.max(view.width/slot.width,view.height/slot.height)+')',opacity:.15}],
-        {duration:1250,easing:'ease-in-out',fill:'forwards'}));
-      await Promise.all(animations.map(a=>a.finished));
-    }
-  }finally{
-    animations.forEach(a=>a.cancel());
-    opening=false;
-  }
+ if(opening)return;
+ const button=dayGrid.children[number-1];if(!button||button.disabled)return;
+ opening=true;day=number;
+ try{
+ if(motion()){
+ button.classList.add('revealing');
+ const lid=button.firstChild.animate([{transform:'rotateY(0deg)'},{transform:'rotateY(-115deg)'}],{duration:1000,fill:'forwards'});
+ await lid.finished;
+ await $('stage').animate(zoomFrames(button),{duration:2000,easing:'ease-in-out'}).finished;
+ lid.cancel();button.classList.remove('revealing');
+ }
   document.body.classList.add('inside');if(!$('test').checked && new Date()<new Date(2026,11,number)){clear();panel('Benimm dich','Dieses Türchen öffnet sich am '+number+'. Dezember.');santaWarning($('panel'));showDailySaying();window.scrollTo(0,0);return;}
   clear();
   showDailySaying(number);
@@ -97,11 +96,12 @@ async function openDoor(number=1){
   toggle.setAttribute('aria-expanded','false');
   if(number<=9)act('Wimmelbild',()=>openWohnzimmer(number));
   window.scrollTo(0,0);
+ }finally{opening=false}
 }
-$('back').onclick=home;
+$('back').onclick=async()=>{if(opening)return;opening=true;try{home();const b=dayGrid.children[day-1];if(motion())await $('stage').animate(zoomFrames(b).reverse(),{duration:2000,easing:'ease-in-out'}).finished;b.focus({preventScroll:true})}finally{opening=false}};
 
 const winterTueren=[[22.363,25.846],[35.645,51.888],[13.086,43.359],[20.605,63.932],[29.785,40.234],[6.641,55.469],[22.363,33.984],[40.332,68.034],[10.254,48.112],[29.199,46.289],[17.188,37.826],[36.035,58.138],[6.836,64.844],[20.605,30.534],[18.457,47.721],[47.07,66.341],[25.488,33.008],[22.07,58.073],[15.039,41.471],[25.586,49.805],[10.938,56.445],[27.637,61.263],[13.477,53.841],[37.695,66.602]];
-function grid(){dayGrid.replaceChildren();for(let i=1;i<=24;i++){let b=document.createElement('button');b.textContent=i===1&&progress.done?'1 ✓':i;b.title=i===1?'Erstes Türchen':'Für die gemeinsame Ausarbeitung vorgesehen';if(i===1)b.className='active';const leaf=document.createElement('span');leaf.className='leaf';leaf.textContent=b.textContent;b.replaceChildren(leaf);b.setAttribute('aria-label','Türchen '+i);const [x,y]=winterTueren[i-1];b.style.left=x+'%';b.style.top=y+'%';b.title='Türchen '+i;b.onclick=()=>openDoor(i);dayGrid.append(b)}}
+function grid(){dayGrid.replaceChildren();for(let i=1;i<=24;i++){let b=document.createElement('button');b.textContent=i===1&&progress.done?'1 ✓':i;b.title=i===1?'Erstes Türchen':'Für die gemeinsame Ausarbeitung vorgesehen';const leaf=document.createElement('span');leaf.className='leaf';leaf.textContent=b.textContent;b.replaceChildren(leaf);b.setAttribute('aria-label','Türchen '+i);const [x,y]=winterTueren[i-1];b.style.setProperty('--crop-x',(x-2.6)/94.8*100+'%');b.style.setProperty('--crop-y',(y-1.6)/96.8*100+'%');b.style.left=x+'%';b.style.top=y+'%';b.title='Türchen '+i;b.onclick=()=>openDoor(i);dayGrid.append(b)}}
 function home(){document.body.classList.remove('inside');showDailySaying();clear();let d=worlds[w];$('tag').textContent=d[2];$('title').textContent=d[1];$('intro').textContent=d[3];try{progress=JSON.parse(localStorage.getItem('advent26-v1-'+w))||{}}catch{progress={}}$('saved').textContent=progress.done?'1 von 24 geöffnet':'';grid();if($('test').checked||dateKey>=20261201)act(progress.done?'Erstes Türchen erneut spielen':'Erstes Türchen öffnen',()=>openDoor(1))}
 worlds.forEach((d,i)=>{if(d&&(fixed===null||i===fixed))world.add(new Option(d[0],i))});world.onchange=()=>{w=Number(world.value);home()};$('test').onchange=grid;
 home();
