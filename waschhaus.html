@@ -1,0 +1,83 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Wimmelbild · Altes Waschhaus</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#21180e;color:#fff7e1;font:600 16px system-ui}#view{position:fixed;inset:0;overflow:auto;overscroll-behavior:contain}#photo{display:block;width:max(100vw,177.778dvh);height:auto;user-select:none;-webkit-user-drag:none}#space{width:max-content;padding:55px 0 86px;background:#332416}header,footer{position:fixed;left:0;right:0;display:flex;align-items:center;justify-content:space-between;pointer-events:none;padding:8px 12px}header{top:env(safe-area-inset-top)}button,output,#names span,dialog{border:1px solid #bea470;background:#282018ee;color:#fff4d4;border-radius:12px;padding:8px 13px;font:inherit}button{pointer-events:auto;cursor:pointer}footer{bottom:0;padding-bottom:max(8px,env(safe-area-inset-bottom));flex-direction:column;gap:6px}#names{display:flex;justify-content:center;gap:5px;width:100%}#names span{text-align:center;align-content:center;font-size:clamp(12px,3.7vw,18px);padding:7px;max-width:34%}#track{height:6px;background:#342a25dd;width:min(90%,600px);border-radius:5px;overflow:hidden}#bar{height:100%;background:#ffd16d;transform-origin:left}dialog{text-align:center;max-width:90vw}dialog::backdrop{background:#18110dbb}h2{font:32px Georgia;margin:.4em}#names{pointer-events:auto}
+</style><div id="view"><div id="space"><img id="photo" draggable="false" src="waschhaus.webp" alt="Altes Waschhaus zum Absuchen"></div></div><header><button id="back">‹ Türchen</button><output id="count"></output></header><footer><div id="track" aria-label="Sieben Sekunden zwischen zwei Funden"><div id="bar"></div></div><div id="names" aria-live="polite"></div></footer><dialog id="end"><h2>Runde geschafft!</h2><p id="praise"></p><button id="again">Nächste Runde</button> <button id="leave">Zum Türchen</button></dialog><script>
+const catalogue=[{"id":1,"name":"Blaumeise","hitbox":{"x":45,"y":26,"width":107,"height":88}},{"id":2,"name":"Hängelaterne mit Kerze","hitbox":{"x":110,"y":84,"width":109,"height":179}},{"id":3,"name":"Rotes Herz mit weißem Stern","hitbox":{"x":216,"y":159,"width":64,"height":65}},{"id":4,"name":"Großer Papierstern am Stand","hitbox":{"x":275,"y":114,"width":100,"height":95}},{"id":5,"name":"Hängende Messingglocke","hitbox":{"x":374,"y":125,"width":70,"height":84}},{"id":6,"name":"Kleiner Stern am rechten Standpfosten","hitbox":{"x":484,"y":124,"width":52,"height":61}},{"id":7,"name":"Nussknacker","hitbox":{"x":375,"y":215,"width":46,"height":132}},{"id":8,"name":"Schneekugel","hitbox":{"x":418,"y":266,"width":95,"height":107}},{"id":9,"name":"Spielzeugkarussell","hitbox":{"x":329,"y":348,"width":131,"height":125}},{"id":10,"name":"Tafel „Wünsche Markt“","hitbox":{"x":81,"y":288,"width":186,"height":183}},{"id":11,"name":"Zuckerstangen im Glas","hitbox":{"x":9,"y":249,"width":95,"height":168}},{"id":12,"name":"Glas mit Sternplätzchen","hitbox":{"x":317,"y":280,"width":62,"height":87}},{"id":13,"name":"Rotes Sternglas neben den Plätzchen","hitbox":{"x":253,"y":282,"width":65,"height":95}},{"id":14,"name":"Kleines Sternglas neben dem Karussell","hitbox":{"x":266,"y":375,"width":61,"height":93}},{"id":15,"name":"Lila Kristall","hitbox":{"x":74,"y":444,"width":101,"height":77}},{"id":16,"name":"Oberes braunes Buch","hitbox":{"x":39,"y":511,"width":189,"height":64}},{"id":17,"name":"Blaues Buch mit Goldrand","hitbox":{"x":17,"y":552,"width":237,"height":68}},{"id":18,"name":"Schriftrolle mit rotem Band","hitbox":{"x":17,"y":611,"width":184,"height":79}},{"id":19,"name":"Grüne Garnrolle","hitbox":{"x":220,"y":576,"width":65,"height":88}},{"id":20,"name":"Rote Garnrolle","hitbox":{"x":279,"y":554,"width":52,"height":82}},{"id":21,"name":"Holzspule neben dem roten Garn","hitbox":{"x":326,"y":567,"width":44,"height":69}},{"id":22,"name":"Goldenes Paket hinter den Büchern","hitbox":{"x":201,"y":454,"width":127,"height":118}},{"id":23,"name":"Fotoapparat","hitbox":{"x":356,"y":452,"width":233,"height":170}},{"id":24,"name":"Grüne Kameraschleife","hitbox":{"x":499,"y":482,"width":87,"height":130}},{"id":25,"name":"Roter Auslöseknopf am Objektiv","hitbox":{"x":477,"y":540,"width":59,"height":52}},{"id":26,"name":"Goldene Standlaterne neben der Kamera","hitbox":{"x":578,"y":384,"width":103,"height":188}},{"id":27,"name":"Gelbe Sterntasse","hitbox":{"x":723,"y":509,"width":129,"height":103}},{"id":28,"name":"Wunschliste","hitbox":{"x":572,"y":544,"width":213,"height":153}},{"id":29,"name":"Tintenfass","hitbox":{"x":841,"y":583,"width":61,"height":63}},{"id":30,"name":"Schreibfeder","hitbox":{"x":865,"y":499,"width":103,"height":91}},{"id":31,"name":"Holzpferd auf Rädern","hitbox":{"x":943,"y":527,"width":116,"height":108}},{"id":32,"name":"Blaue Schatztruhe","hitbox":{"x":1056,"y":544,"width":150,"height":102}},{"id":33,"name":"Roter Apfel","hitbox":{"x":1189,"y":584,"width":84,"height":81}},{"id":34,"name":"Sanduhr","hitbox":{"x":1308,"y":497,"width":87,"height":179}},{"id":35,"name":"Schneemann","hitbox":{"x":1387,"y":402,"width":147,"height":256}},{"id":36,"name":"Strickmütze des Schneemanns","hitbox":{"x":1412,"y":401,"width":120,"height":76}},{"id":37,"name":"Karottennase","hitbox":{"x":1397,"y":459,"width":52,"height":22}},{"id":38,"name":"Schal des Schneemanns","hitbox":{"x":1404,"y":485,"width":114,"height":111}},{"id":39,"name":"Vogelhaus","hitbox":{"x":1354,"y":669,"width":135,"height":105}},{"id":40,"name":"Sternenflasche","hitbox":{"x":1236,"y":672,"width":87,"height":179}},{"id":41,"name":"Fernrohr","hitbox":{"x":1091,"y":675,"width":171,"height":125}},{"id":42,"name":"Fernglas","hitbox":{"x":1069,"y":619,"width":115,"height":98}},{"id":43,"name":"Taschenuhr","hitbox":{"x":980,"y":687,"width":91,"height":66}},{"id":44,"name":"Kompass","hitbox":{"x":858,"y":582,"width":126,"height":156}},{"id":45,"name":"Kleiner Koffer neben dem Kompass","hitbox":{"x":998,"y":628,"width":87,"height":56}},{"id":46,"name":"Briefumschlag","hitbox":{"x":916,"y":742,"width":174,"height":96}},{"id":47,"name":"Rotes Wachssiegel","hitbox":{"x":982,"y":770,"width":57,"height":38}},{"id":48,"name":"Schatzkarte","hitbox":{"x":650,"y":665,"width":281,"height":178}},{"id":49,"name":"Rotes Kreuz auf der Karte","hitbox":{"x":791,"y":732,"width":45,"height":30}},{"id":50,"name":"Roter Stift","hitbox":{"x":768,"y":624,"width":97,"height":58}},{"id":51,"name":"Lebkuchenmann","hitbox":{"x":564,"y":706,"width":104,"height":112}},{"id":52,"name":"Herzplätzchen","hitbox":{"x":521,"y":731,"width":51,"height":40}},{"id":53,"name":"Orangenscheibe","hitbox":{"x":480,"y":767,"width":96,"height":81}},{"id":54,"name":"Zimtstangen mit Schleife","hitbox":{"x":365,"y":729,"width":120,"height":82}},{"id":55,"name":"Sternplätzchen mit Zuckerguss","hitbox":{"x":432,"y":681,"width":95,"height":77}},{"id":56,"name":"Handglocke","hitbox":{"x":515,"y":612,"width":97,"height":112}},{"id":57,"name":"Weiße Schneeflocke vor der Kamera","hitbox":{"x":415,"y":608,"width":94,"height":78}},{"id":58,"name":"Kleines Paket neben dem Schlüssel","hitbox":{"x":293,"y":634,"width":128,"height":120}},{"id":59,"name":"Alter Schlüssel","hitbox":{"x":161,"y":639,"width":145,"height":84}},{"id":60,"name":"Vierblättriges Kleeblatt","hitbox":{"x":194,"y":694,"width":67,"height":50}},{"id":61,"name":"Lupe","hitbox":{"x":48,"y":674,"width":234,"height":185}},{"id":62,"name":"Sternförmiger Kerzenhalter","hitbox":{"x":237,"y":720,"width":126,"height":121}},{"id":63,"name":"Sternanis vor der Schatzkarte","hitbox":{"x":650,"y":818,"width":46,"height":35}},{"id":64,"name":"Walnusshälfte neben dem Apfel","hitbox":{"x":1252,"y":629,"width":52,"height":43}},{"id":65,"name":"Schlitten","hitbox":{"x":948,"y":434,"width":221,"height":123}},{"id":66,"name":"Rote Decke auf der Bank","hitbox":{"x":1188,"y":405,"width":211,"height":222}},{"id":67,"name":"Weidenkorb mit Wolle","hitbox":{"x":1197,"y":347,"width":146,"height":113}},{"id":68,"name":"Rotes Wollknäuel","hitbox":{"x":1245,"y":370,"width":49,"height":44}},{"id":69,"name":"Grünes Wollknäuel","hitbox":{"x":1213,"y":377,"width":42,"height":36}},{"id":70,"name":"Stricknadeln","hitbox":{"x":1296,"y":341,"width":53,"height":56}},{"id":71,"name":"Holzschemel","hitbox":{"x":1091,"y":405,"width":109,"height":64}},{"id":72,"name":"Zugeschnürter Sack","hitbox":{"x":1121,"y":354,"width":60,"height":68}},{"id":73,"name":"Reisigbesen","hitbox":{"x":1060,"y":250,"width":84,"height":164}},{"id":74,"name":"Holzfass","hitbox":{"x":1015,"y":307,"width":77,"height":99}},{"id":75,"name":"Linke Waschwanne","hitbox":{"x":1146,"y":291,"width":93,"height":56}},{"id":76,"name":"Rechte Waschwanne","hitbox":{"x":1301,"y":285,"width":92,"height":64}},{"id":77,"name":"Waschbrett","hitbox":{"x":1222,"y":258,"width":84,"height":91}},{"id":78,"name":"Weißes Wäschestück in der Mitte","hitbox":{"x":1281,"y":196,"width":44,"height":74}},{"id":79,"name":"Rot gestreiftes Handtuch","hitbox":{"x":1323,"y":192,"width":53,"height":83}},{"id":80,"name":"Waschhausschild","hitbox":{"x":1184,"y":87,"width":149,"height":67}},{"id":81,"name":"Rotkehlchen","hitbox":{"x":1449,"y":107,"width":81,"height":74}},{"id":82,"name":"Wasserrad","hitbox":{"x":1370,"y":220,"width":165,"height":208}},{"id":83,"name":"Kleiner Wasserfall unter der Brücke","hitbox":{"x":844,"y":330,"width":120,"height":42}},{"id":84,"name":"Stockente","hitbox":{"x":873,"y":382,"width":93,"height":51}},{"id":85,"name":"Papierboot","hitbox":{"x":825,"y":375,"width":59,"height":33}},{"id":86,"name":"Steinbrücke","hitbox":{"x":733,"y":177,"width":303,"height":123}},{"id":87,"name":"Kirchturm","hitbox":{"x":944,"y":57,"width":37,"height":97}},{"id":88,"name":"Vollmond","hitbox":{"x":1110,"y":7,"width":49,"height":50}},{"id":89,"name":"Nordlicht","hitbox":{"x":797,"y":77,"width":129,"height":52}},{"id":90,"name":"Sternschnuppe","hitbox":{"x":786,"y":35,"width":54,"height":41}},{"id":91,"name":"Stern auf der Tannenspitze","hitbox":{"x":615,"y":16,"width":89,"height":81}},{"id":92,"name":"Rote Schleife unter dem Spitzenstern","hitbox":{"x":635,"y":113,"width":67,"height":66}},{"id":93,"name":"Große rote Schleife links am Baum","hitbox":{"x":582,"y":241,"width":69,"height":78}},{"id":94,"name":"Goldener Sternanhänger links am Baum","hitbox":{"x":611,"y":181,"width":40,"height":36}},{"id":95,"name":"Holzzaun vor dem Tannenbaum","hitbox":{"x":547,"y":345,"width":250,"height":79}},{"id":96,"name":"Laterne zwischen Brücke und Fass","hitbox":{"x":1035,"y":192,"width":47,"height":81}},{"id":97,"name":"Kleine Laterne am Brückenbogen","hitbox":{"x":995,"y":241,"width":39,"height":57}},{"id":98,"name":"Geschenk zwischen Karussell und Zaun","hitbox":{"x":456,"y":381,"width":100,"height":87}},{"id":99,"name":"Erleuchtetes Waschhausfenster","hitbox":{"x":1172,"y":190,"width":58,"height":83}},{"id":100,"name":"Linkes weißes Tuch auf der Leine","hitbox":{"x":1253,"y":194,"width":33,"height":54}}];
+const day=Math.max(1,Math.min(24,parseInt(new URLSearchParams(location.search).get('tag'),10)||1));
+function available(d){
+ if(d<1)return 0;
+ if(d===1)return 7;
+ return 10+4*(d-2)+Math.max(0,d-22);
+}
+function shuffle(items){
+ const copy=items.slice();
+ for(let i=copy.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [copy[i],copy[j]]=[copy[j],copy[i]];
+ }
+ return copy;
+}
+function makeRounds(){
+ const pool=catalogue.slice(0,available(day));
+ const recent=pool.slice(available(day-1));
+ const selected=shuffle(recent.concat(shuffle(pool.slice(0,available(day-1))).slice(0,21-recent.length)));
+ return Array.from({length:3},(_,r)=>shuffle(Array.from({length:7},(_,i)=>selected[(r*7+i)%selected.length])));
+}
+const el=id=>document.getElementById(id);
+let rounds, round, queue, active, found, last, perfect, frame;
+function render(){
+ el('count').textContent='Runde '+(round+1)+'/3 · '+found+'/7';
+ el('names').replaceChildren(...active.map(o=>{
+  const label=document.createElement('span');
+  label.textContent=o.name;
+  return label;
+ }));
+}
+function tick(){
+ const left=last===null?1:Math.max(0,1-(performance.now()-last)/7000);
+ el('bar').style.transform='scaleX('+left+')';
+ if(last!==null&&left>0)frame=requestAnimationFrame(tick);
+}
+function startRound(){
+ cancelAnimationFrame(frame);
+ queue=rounds[round].slice();
+ active=queue.splice(0,3);
+ found=0;last=null;perfect=true;
+ render();tick();
+}
+function reset(){
+ rounds=makeRounds();round=0;startRound();
+ el('view').scrollTo((el('photo').width-innerWidth)/2,55);
+}
+function hit(event){
+ const rect=el('photo').getBoundingClientRect();
+ const x=(event.clientX-rect.left)*1536/rect.width,y=(event.clientY-rect.top)*864/rect.height;
+ const targets=active.filter(({hitbox:b})=>x>=b.x&&x<=b.x+b.width&&y>=b.y&&y<=b.y+b.height);
+ targets.sort((a,b)=>a.hitbox.width*a.hitbox.height-b.hitbox.width*b.hitbox.height);
+ if(!targets.length)return;
+ const now=performance.now();
+ if(last!==null&&now-last>7000)perfect=false;
+ last=now;found++;
+ const slot=active.indexOf(targets[0]);
+ if(queue.length)active[slot]=queue.shift();else active.splice(slot,1);
+ render();cancelAnimationFrame(frame);
+ if(found<7){tick();return}
+ el('end').querySelector('h2').textContent=round===2?'Alle drei Runden geschafft!':'Runde '+(round+1)+' geschafft!';
+ el('praise').textContent=perfect?'Fantastisch! Jeder weitere Fund innerhalb von sieben Sekunden!':'Gut gesucht! Alle sieben Objekte gefunden.';
+ el('again').textContent=round===2?'Noch einmal spielen':'Zur nächsten Runde';
+ el('end').showModal();
+}
+function leave(){
+ if(parent!==window)parent.postMessage('waschhaus-close',location.origin);
+ else location.href='./';
+}
+el('back').onclick=el('leave').onclick=leave;
+el('photo').onclick=hit;
+el('again').onclick=()=>{
+ el('end').close();
+ if(round===2)reset();else {round++;startRound()}
+};
+el('end').oncancel=e=>e.preventDefault();
+if(el('photo').complete&&el('photo').naturalWidth)reset();
+else el('photo').addEventListener('load',reset,{once:true});
+</script></html>

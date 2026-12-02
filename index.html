@@ -60,13 +60,13 @@ function panel(title,body){let h=document.createElement('h2'),p=document.createE
 
 let opening=false, day=1;
 const motion=()=>!matchMedia('(prefers-reduced-motion: reduce)').matches && typeof Element.prototype.animate==='function';
-function openWohnzimmer(day){
+function openWaschhaus(day){
  const popup=document.createElement('dialog'), game=document.createElement('iframe');
  popup.style.cssText='position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#21180e';
- game.title='Wimmelbild im Wohnzimmer';game.src='./wohnzimmer.html?tag='+day;game.style.cssText='display:block;border:0;width:100%;height:100%';
+ game.title='Wimmelbild am alten Waschhaus';game.src='./waschhaus.html?tag='+day;game.style.cssText='display:block;border:0;width:100%;height:100%';
  popup.append(game);document.body.append(popup);popup.showModal();
  popup.requestFullscreen?.().catch(()=>{});
- function closeGame(event){if(event.source===game.contentWindow&&event.origin===location.origin&&event.data==='wohnzimmer-close')popup.close()}
+ function closeGame(event){if(event.source===game.contentWindow&&event.origin===location.origin&&event.data==='waschhaus-close')popup.close()}
  window.addEventListener('message',closeGame);popup.addEventListener('close',()=>{window.removeEventListener('message',closeGame);popup.remove()},{once:true});
 }
 function zoomFrames(button){
@@ -99,7 +99,7 @@ async function openDoor(number=1){
     if(story.open)story.scrollIntoView({block:'nearest'});
   });
   toggle.setAttribute('aria-expanded','false');
-  if(number<=9)act('Wimmelbild',()=>openWohnzimmer(number));
+  act('Wimmelbild',()=>openWaschhaus(number));
   window.scrollTo(0,0);
  }finally{opening=false}
 }
